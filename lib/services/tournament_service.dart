@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-
 import '../models/tournament.dart';
 
 class TournamentService extends ChangeNotifier {
@@ -46,5 +45,10 @@ class TournamentService extends ChangeNotifier {
 
   Future<void> deleteTournament(String id) async {
     await _db.collection('tournaments').doc(id).delete();
+
+    // remove locally so UI updates immediately
+    _tournaments.removeWhere((t) => t.id == id);
+
+    notifyListeners();
   }
 }

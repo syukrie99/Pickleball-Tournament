@@ -146,7 +146,6 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
 
-                    // 🔶 Card container with form
                     Expanded(
                       child: Card(
                         elevation: 6,
@@ -229,7 +228,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                                 SizedBox(height: 12),
 
-                                // 🔴 error message
+                                // error message
                                 if (_errorMessage != null)
                                   Text(
                                     _errorMessage!,
@@ -238,8 +237,6 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ),
 
                                 SizedBox(height: 12),
-
-                                // 🔶 LOGIN BUTTON (now uses Firebase)
                                 SizedBox(
                                   width: double.infinity,
                                   child: ElevatedButton(
@@ -314,7 +311,6 @@ class _LoginScreenState extends State<LoginScreen> {
         _emailController.text = 'referee@summerpickleball.com';
         break;
     }
-    _passwordController.text = 'password';
   }
 
   void _navigateToDashboard(UserRole role) {

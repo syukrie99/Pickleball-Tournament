@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-
 import '../../models/match.dart';
 import '../../utils/constants.dart';
 
@@ -15,7 +14,7 @@ class RefereeDashboard extends StatefulWidget {
 class _RefereeDashboardState extends State<RefereeDashboard> {
   final uid = FirebaseAuth.instance.currentUser!.uid;
 
-  String selectedFilter = "inProgress"; // default = Live tab
+  String selectedFilter = "inProgress";
 
   @override
   Widget build(BuildContext context) {
@@ -43,8 +42,6 @@ class _RefereeDashboardState extends State<RefereeDashboard> {
       ),
     );
   }
-
-  // ================= PROFILE CARD =================
 
   Widget _buildProfileCard() {
     final user = FirebaseAuth.instance.currentUser!;
@@ -82,8 +79,6 @@ class _RefereeDashboardState extends State<RefereeDashboard> {
     );
   }
 
-  // ================= FILTER CHIPS =================
-
   Widget _buildFilterChips() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -107,9 +102,6 @@ class _RefereeDashboardState extends State<RefereeDashboard> {
       },
     );
   }
-
-  // ================= MATCH STREAM =================
-  // client-side filtering avoids Firestore index problems
 
   Widget _buildMatchStream() {
     return StreamBuilder<QuerySnapshot>(
@@ -151,7 +143,7 @@ class _RefereeDashboardState extends State<RefereeDashboard> {
     );
   }
 
-  // ================= MATCH CARD =================
+  // Match card
 
   Widget _matchCard(Match m) {
     return Card(
@@ -164,7 +156,7 @@ class _RefereeDashboardState extends State<RefereeDashboard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Status + court
+            // Status and court
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -203,8 +195,6 @@ class _RefereeDashboardState extends State<RefereeDashboard> {
 
             const SizedBox(height: 10),
 
-            // ================= BUTTONS =================
-
             if (m.status == MatchStatus.scheduled)
               _actionButton(
                 icon: Icons.play_arrow,
@@ -234,7 +224,6 @@ class _RefereeDashboardState extends State<RefereeDashboard> {
     );
   }
 
-  // ================= SCORE CONTROLS =================
 
   Widget _scoreButtons(Match m) {
     return Row(
@@ -254,8 +243,6 @@ class _RefereeDashboardState extends State<RefereeDashboard> {
       child: Text(s, style: const TextStyle(fontSize: 18)),
     );
   }
-
-  // ================= FIRESTORE ACTIONS =================
 
   Future<void> _changeScore(Match m, bool team1, bool inc) async {
     int s1 = m.team1Score;
@@ -286,7 +273,6 @@ class _RefereeDashboardState extends State<RefereeDashboard> {
     });
   }
 
-  /// 🔥 FIXED: direct document update — no index required
   Future<void> _updateMatch(
       Match m, Map<String, dynamic> data) async {
     await FirebaseFirestore.instance

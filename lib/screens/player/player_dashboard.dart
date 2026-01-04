@@ -2,12 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-
 import '../../services/tournament_service.dart';
 import '../../models/tournament.dart';
 import '../../utils/constants.dart';
 import '../../widgets/tournament_card.dart';
-
 import 'tournament_view.dart';
 import 'chatbot_screen.dart';
 
@@ -24,13 +22,13 @@ class PlayerDashboard extends StatelessWidget {
       );
     }
 
-    final tournamentService = Provider.of<TournamentService>(context);
+    final service = Provider.of<TournamentService>(context);
 
     final upcoming =
-    tournamentService.getTournamentsByStatus(TournamentStatus.upcoming);
+    service.getTournamentsByStatus(TournamentStatus.upcoming);
 
     final ongoing =
-    tournamentService.getTournamentsByStatus(TournamentStatus.ongoing);
+    service.getTournamentsByStatus(TournamentStatus.ongoing);
 
     return Scaffold(
       appBar: AppBar(
@@ -39,9 +37,7 @@ class PlayerDashboard extends StatelessWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
-            onPressed: () async {
-              await FirebaseAuth.instance.signOut();
-            },
+            onPressed: () async => await FirebaseAuth.instance.signOut(),
           )
         ],
       ),
@@ -54,13 +50,9 @@ class PlayerDashboard extends StatelessWidget {
             _playerHeader(user.uid),
 
             const SizedBox(height: 12),
-
-            /// PLAYER STATUS BOX
             _playerStatusCard(user.uid),
 
             const SizedBox(height: 16),
-
-            /// ONGOING
             if (ongoing.isNotEmpty) ...[
               _sectionHeader("Ongoing", Colors.green, ongoing.length),
               const SizedBox(height: 8),
@@ -82,26 +74,22 @@ class PlayerDashboard extends StatelessWidget {
                   },
                 ),
               ),
-
-              const SizedBox(height: 16),
             ],
 
-            /// AVAILABLE
+            const SizedBox(height: 20),
             _sectionHeader("Available", Colors.blue, upcoming.length),
             const SizedBox(height: 8),
 
-            tournamentService.isLoading
+            service.isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : Column(
               children: upcoming
-                  .map(
-                    (t) => TournamentCard(
-                  tournament: t,
-                  onTap: () => _openView(context, t),
-                ),
-              )
+                  .map((t) => TournamentCard(
+                tournament: t,
+                onTap: () => _openView(context, t),
+              ))
                   .toList(),
-            ),
+            )
           ],
         ),
       ),
@@ -120,192 +108,130 @@ class PlayerDashboard extends StatelessWidget {
     );
   }
 
-  /// ----------------------------------------------------------
-  /// HEADER WITH NAME
-  /// ----------------------------------------------------------
   Widget _playerHeader(String uid) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        boxShadow: [
-          BoxShadow(
-              color: Colors.black.withOpacity(.05),
-              blurRadius: 8,
-              offset: const Offset(0, 4))
-        ],
-      ),
-      child: Row(
-        children: [
-          const CircleAvatar(
-            backgroundColor: AppColors.primary,
-            child: Icon(Icons.person, color: Colors.white),
-          ),
-          const SizedBox(width: 10),
+    return FutureBuilder<DocumentSnapshot>(
+      future: FirebaseFirestore.instance.collection("users").doc(uid).get(),
+      builder: (context, snap) {
+        final name =
+        snap.hasData ? (snap.data!["name"] ?? "Player").toString() : "Player";
 
-          Expanded(
-            child: FutureBuilder<DocumentSnapshot>(
-              future: FirebaseFirestore.instance
-                  .collection("users")
-                  .doc(uid)
-                  .get(),
-              builder: (context, s) {
-                final name = s.hasData
-                    ? (s.data!.get("name") ?? "Player").toString()
-                    : "Player";
+        return Container(
+          padding: const EdgeInsets.all(12),
+          decoration: _cardBox(),
+          child: Row(
+            children: [
+              const CircleAvatar(
+                backgroundColor: AppColors.primary,
+                child: Icon(Icons.person, color: Colors.white),
+              ),
+              const SizedBox(width: 10),
 
-                return Text(
+              Expanded(
+                child: Text(
                   "Welcome, $name",
                   style: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.bold),
-                );
-              },
-            ),
+                      fontWeight: FontWeight.bold, fontSize: 16),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+
+              Chip(
+                label: const Text(
+                  "ACTIVE",
+                  style: TextStyle(color: Colors.white, fontSize: 10),
+                ),
+                backgroundColor: Colors.green,
+              ),
+            ],
           ),
-
-          Chip(
-            label: const Text(
-              "ACTIVE",
-              style: TextStyle(color: Colors.white, fontSize: 10),
-            ),
-            backgroundColor: Colors.green,
-          )
-        ],
-      ),
-    );
-  }
-
-  /// ----------------------------------------------------------
-  /// PLAYER STATUS CARD (LAST MATCH + NEXT OPPONENT)
-  /// ----------------------------------------------------------
-  Widget _playerStatusCard(String uid) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-              color: Colors.black.withOpacity(.05),
-              blurRadius: 8,
-              offset: const Offset(0, 4))
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text("Your Status",
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-          const SizedBox(height: 6),
-
-          /// LAST MATCH
-          _lastMatchWidget(uid),
-
-          /// NEXT OPPONENT
-          _nextOpponentWidget(uid),
-        ],
-      ),
-    );
-  }
-
-  /// ----------------------------------------------------------
-  /// Helper: Map Auth UID → Tournament Player Document ID
-  /// ----------------------------------------------------------
-  Future<String?> _getTournamentPlayerId(
-      String uid, String tournamentId) async {
-    final snap = await FirebaseFirestore.instance
-        .collection("tournaments")
-        .doc(tournamentId)
-        .collection("players")
-        .where("userId", isEqualTo: uid)
-        .limit(1)
-        .get();
-
-    if (snap.docs.isEmpty) return null;
-    return snap.docs.first.id;
-  }
-
-  /// ----------------------------------------------------------
-  /// LAST MATCH RESULT
-  /// ----------------------------------------------------------
-  Widget _lastMatchWidget(String uid) {
-    return FutureBuilder<QuerySnapshot>(
-      future: FirebaseFirestore.instance.collection("tournaments").get(),
-      builder: (context, tSnap) {
-        if (!tSnap.hasData) {
-          return const Text("Last Match: loading...");
-        }
-
-        final tournaments = tSnap.data!.docs;
-
-        return FutureBuilder<List<String?>>(
-          future: Future.wait(
-            tournaments.map((t) => _getTournamentPlayerId(uid, t.id)),
-          ),
-          builder: (context, playerIdsSnap) {
-            if (!playerIdsSnap.hasData) {
-              return const Text("Last Match: loading...");
-            }
-
-            final ids = playerIdsSnap.data!.whereType<String>().toList();
-
-            return StreamBuilder<QuerySnapshot>(
-              stream: FirebaseFirestore.instance
-                  .collectionGroup("matches")
-                  .snapshots(),
-              builder: (context, mSnap) {
-                if (!mSnap.hasData) {
-                  return const Text("Last Match: loading...");
-                }
-
-                final docs = mSnap.data!.docs;
-
-                final myMatches = docs.where((d) {
-                  final m = d.data() as Map<String, dynamic>;
-                  return ids.contains(m["team1Id"]) ||
-                      ids.contains(m["team2Id"]);
-                }).toList();
-
-                if (myMatches.isEmpty) {
-                  return const Text("Last Match: none yet");
-                }
-
-                myMatches.sort((a, b) {
-                  final at = a["completedAt"] ?? Timestamp.now();
-                  final bt = b["completedAt"] ?? Timestamp.now();
-                  return (bt as Timestamp).compareTo(at as Timestamp);
-                });
-
-                final m = myMatches.first.data() as Map<String, dynamic>;
-                final myId = ids.firstWhere(
-                        (id) => id == m["team1Id"] || id == m["team2Id"]);
-
-                final youWon = m["winnerId"] == myId;
-
-                final opp = m["team1Id"] == myId
-                    ? m["team2Name"]
-                    : m["team1Name"];
-
-                return Text(
-                  "Last Match: ${youWon ? "WIN" : "LOSE"} vs $opp (${m["team1Score"]}-${m["team2Score"]})",
-                  style: TextStyle(
-                      color: youWon ? Colors.green : Colors.red,
-                      fontWeight: FontWeight.bold),
-                );
-              },
-            );
-          },
         );
       },
     );
   }
 
-  /// ----------------------------------------------------------
-  /// NEXT OPPONENT
-  /// ----------------------------------------------------------
-  Widget _nextOpponentWidget(String uid) {
+  Widget _playerStatusCard(String uid) {
+    return FutureBuilder<DocumentSnapshot>(
+      future: FirebaseFirestore.instance.collection("users").doc(uid).get(),
+      builder: (context, u) {
+        if (!u.hasData) {
+          return const Text("Loading status...");
+        }
+
+        final playerName = (u.data!["name"] ?? "").toString();
+
+        return Container(
+          padding: const EdgeInsets.all(14),
+          decoration: _cardBox(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text("Your Status",
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              const SizedBox(height: 5),
+
+              /// LAST MATCH
+              _lastMatchWidget(playerName),
+
+              /// NEXT OPPONENT
+              _nextOpponentWidget(playerName),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _lastMatchWidget(String playerName) {
+    return StreamBuilder<QuerySnapshot>(
+      stream: FirebaseFirestore.instance
+          .collectionGroup("matches")
+          .snapshots(),
+      builder: (context, snap) {
+        if (!snap.hasData) {
+          return const Text("Last Match: loading...");
+        }
+
+        final list = snap.data!.docs
+            .map((d) => d.data() as Map<String, dynamic>)
+            .where((m) =>
+        m["team1Name"] == playerName ||
+            m["team2Name"] == playerName)
+            .toList();
+
+        if (list.isEmpty) {
+          return const Text("Last Match: none yet");
+        }
+
+        list.sort((a, b) {
+          final at = (a["completedAt"] ?? a["scheduledTime"]) as Timestamp;
+          final bt = (b["completedAt"] ?? b["scheduledTime"]) as Timestamp;
+          return bt.compareTo(at);
+        });
+
+        final m = list.first;
+
+        final bool youWon =
+            m["winnerId"] != null &&
+                ((m["winnerId"] == m["team1Id"] &&
+                    m["team1Name"] == playerName) ||
+                    (m["winnerId"] == m["team2Id"] &&
+                        m["team2Name"] == playerName));
+
+        final opponent = m["team1Name"] == playerName
+            ? m["team2Name"]
+            : m["team1Name"];
+
+        return Text(
+          "Last Match: ${youWon ? "WIN" : "LOSE"} vs $opponent  (${m["team1Score"]}-${m["team2Score"]})",
+          style: TextStyle(
+              color: youWon ? Colors.green : Colors.red,
+              fontWeight: FontWeight.bold),
+        );
+      },
+    );
+  }
+
+  Widget _nextOpponentWidget(String playerName) {
     return StreamBuilder<QuerySnapshot>(
       stream: FirebaseFirestore.instance
           .collectionGroup("matches")
@@ -316,21 +242,31 @@ class PlayerDashboard extends StatelessWidget {
           return const Text("Next Opponent: loading...");
         }
 
-        final matches = snap.data!.docs;
-
-        for (final d in matches) {
+        for (final d in snap.data!.docs) {
           final m = d.data() as Map<String, dynamic>;
 
-          if (m["team1UserId"] == uid) {
+          if (m["team1Name"] == playerName) {
             return Text("Next Opponent: ${m["team2Name"]}");
           }
-          if (m["team2UserId"] == uid) {
+          if (m["team2Name"] == playerName) {
             return Text("Next Opponent: ${m["team1Name"]}");
           }
         }
 
         return const Text("Next Opponent: none scheduled");
       },
+    );
+  }
+  BoxDecoration _cardBox() {
+    return BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(12),
+      boxShadow: [
+        BoxShadow(
+            color: Colors.black.withOpacity(.05),
+            blurRadius: 8,
+            offset: const Offset(0, 4))
+      ],
     );
   }
 
@@ -344,20 +280,17 @@ class PlayerDashboard extends StatelessWidget {
   }
 }
 
-/// SECTION HEADER UI REUSED
 Widget _sectionHeader(String title, Color color, int count) {
   return Row(
     children: [
       Text(title,
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
       const SizedBox(width: 6),
       Chip(
-        label: Text(
-          count.toString(),
-          style: const TextStyle(color: Colors.white, fontSize: 10),
-        ),
+        label: Text(count.toString(),
+            style: const TextStyle(color: Colors.white, fontSize: 10)),
         backgroundColor: color,
-      ),
+      )
     ],
   );
 }

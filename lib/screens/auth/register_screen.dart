@@ -32,15 +32,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
         _error = null;
       });
 
-      // 1️⃣ Create account in Firebase Authentication
+      // Create account in Firebase Authentication
       final cred = await FirebaseAuth.instance.createUserWithEmailAndPassword(
         email: _emailCtrl.text.trim(),
         password: _passwordCtrl.text.trim(),
       );
 
       final uid = cred.user!.uid;
-
-      // 2️⃣ Save user data in Firestore (Player only)
       await FirebaseFirestore.instance.collection('users').doc(uid).set({
         'name': _nameCtrl.text.trim(),
         'email': _emailCtrl.text.trim(),
@@ -48,7 +46,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
         'createdAt': FieldValue.serverTimestamp(),
       });
 
-      // 3️⃣ Navigate to Player dashboard
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (_) => PlayerDashboard()),
@@ -92,7 +89,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                     const SizedBox(height: 16),
 
-                    // 👤 Full name
+                    // Full name
                     TextFormField(
                       controller: _nameCtrl,
                       decoration: const InputDecoration(
@@ -105,7 +102,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                     const SizedBox(height: 12),
 
-                    // 📧 Email
+                    // Email
                     TextFormField(
                       controller: _emailCtrl,
                       decoration: const InputDecoration(
@@ -120,7 +117,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                     const SizedBox(height: 12),
 
-                    // 🔐 Password
+                    // Password
                     TextFormField(
                       controller: _passwordCtrl,
                       obscureText: _obscure,
@@ -145,7 +142,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                     const SizedBox(height: 12),
 
-                    // ❌ error message
+                    //error message
                     if (_error != null)
                       Text(
                         _error!,
@@ -157,7 +154,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                     const SizedBox(height: 16),
 
-                    // 🟠 Register button
+                    // Register button
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(

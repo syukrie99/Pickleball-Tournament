@@ -61,7 +61,6 @@ class AuthService with ChangeNotifier {
     }
   }
 
-  /// REGISTER
   Future<bool> register({
     required String name,
     required String email,
@@ -99,14 +98,12 @@ class AuthService with ChangeNotifier {
     }
   }
 
-  /// LOGOUT
   Future<void> logout() async {
     await _auth.signOut();
     _currentUser = null;
     notifyListeners();
   }
 
-  /// UPDATE USER (admin edit user)
   Future<bool> updateUser(User user) async {
     try {
       await _db.collection("users").doc(user.id).update({

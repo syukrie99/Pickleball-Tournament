@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-
 import '../../utils/constants.dart';
 import 'user_management.dart';
 import 'tournament_management.dart';
@@ -9,7 +8,6 @@ import 'tournament_management.dart';
 class AdminDashboard extends StatelessWidget {
   const AdminDashboard({super.key});
 
-  // 🔹 Stream for status count
   Stream<int> _countByStatus(String? status) {
     Query ref = FirebaseFirestore.instance.collection('tournaments');
 
@@ -41,12 +39,9 @@ class AdminDashboard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 🔶 ADMIN CARD
             _buildAdminHeader(),
 
             const SizedBox(height: 20),
-
-            // 📊 SYSTEM STATS
             const Text(
               "System Statistics",
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
@@ -86,8 +81,6 @@ class AdminDashboard extends StatelessWidget {
             ),
 
             const SizedBox(height: 24),
-
-            // ⚡ QUICK ACTIONS
             const Text(
               "Quick Actions",
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
@@ -135,7 +128,6 @@ class AdminDashboard extends StatelessWidget {
     );
   }
 
-  // 🔶 HEADER CARD
   Widget _buildAdminHeader() {
     return Container(
       padding: const EdgeInsets.all(16),
@@ -205,7 +197,7 @@ class AdminDashboard extends StatelessWidget {
   }
 }
 
-/// 📊 STAT CARD WIDGET
+/// State card widget
 class _StatusCountCard extends StatelessWidget {
   final String title;
   final Color color;
@@ -254,7 +246,6 @@ class _StatusCountCard extends StatelessWidget {
   }
 }
 
-/// ⚡ QUICK ACTION CARD
 class _QuickActionCard extends StatelessWidget {
   final String title;
   final String subtitle;

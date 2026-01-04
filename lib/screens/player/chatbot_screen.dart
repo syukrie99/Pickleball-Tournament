@@ -13,9 +13,7 @@ class ChatbotScreen extends StatefulWidget {
 class _ChatbotScreenState extends State<ChatbotScreen> {
   final TextEditingController _controller = TextEditingController();
   final List<Map<String, String>> _messages = [];
-
   bool _sending = false;
-
   late final GenerativeModel model;
   late final ChatSession chat;
 
@@ -105,7 +103,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
             ),
           ),
 
-          /// input bar
+          // input bar
           SafeArea(
             child: Row(
               children: [

@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:firebase_core/firebase_core.dart';
-
 import 'firebase_options.dart';
 import 'auth_gate.dart';
-
 import 'services/auth_service.dart';
 import 'services/tournament_service.dart';
 import 'services/database_service.dart';

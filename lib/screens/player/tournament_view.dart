@@ -38,8 +38,6 @@ class _TournamentViewState extends State<TournamentView> {
   }
 
   String _fmt(DateTime d) => "${d.day}/${d.month}/${d.year}";
-
-  /// ================= REGISTRATION STATUS =================
   Future<void> _checkStatus() async {
     final snap = await FirebaseFirestore.instance
         .collection("registrations")
@@ -56,7 +54,6 @@ class _TournamentViewState extends State<TournamentView> {
     setState(() => loading = false);
   }
 
-  /// ================= COUNTDOWN TIMER =================
   void _startCountdown() {
     void update() {
       final now = DateTime.now();
@@ -76,7 +73,6 @@ class _TournamentViewState extends State<TournamentView> {
     countdownTimer = Timer.periodic(const Duration(seconds: 1), (_) => update());
   }
 
-  /// ================= REGISTRATION FORM =================
   void _openForm() {
     final name = TextEditingController();
     final age = TextEditingController();
@@ -252,7 +248,6 @@ class _TournamentViewState extends State<TournamentView> {
     _checkStatus();
   }
 
-  /// ================= UI =================
   @override
   Widget build(BuildContext context) {
     final t = widget.tournament;
@@ -269,7 +264,7 @@ class _TournamentViewState extends State<TournamentView> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            /// ---------- COUNTDOWN TIMER ----------
+            //countdown timer
             _infoCard([
               const Text("Starts In",
                   style:
@@ -288,7 +283,6 @@ class _TournamentViewState extends State<TournamentView> {
 
             const SizedBox(height: 12),
 
-            /// ---------- REGISTRATION PROGRESS ----------
             StreamBuilder<QuerySnapshot>(
               stream: FirebaseFirestore.instance
                   .collection("tournaments")
@@ -333,8 +327,6 @@ class _TournamentViewState extends State<TournamentView> {
             ),
 
             const SizedBox(height: 12),
-
-            /// ---------- MAIN TOURNAMENT INFO ----------
             _infoCard([
               Text(t.name,
                   style: const TextStyle(
@@ -350,8 +342,6 @@ class _TournamentViewState extends State<TournamentView> {
             ]),
 
             const SizedBox(height: 12),
-
-            /// ---------- DETAILS ----------
             _infoCard([
               _section("Details"),
               _detail("Category", t.category),
@@ -363,16 +353,12 @@ class _TournamentViewState extends State<TournamentView> {
             ]),
 
             const SizedBox(height: 12),
-
-            /// ---------- RULES ----------
             _infoCard([
               _section("Rules"),
               Text(t.rules.isEmpty ? "No rules provided" : t.rules),
             ]),
 
             const SizedBox(height: 20),
-
-            /// ---------- REGISTER BUTTON ----------
             if (!isRegistered)
               SizedBox(
                 width: double.infinity,
@@ -409,8 +395,6 @@ class _TournamentViewState extends State<TournamentView> {
       ),
     );
   }
-
-  /// ---------- REUSABLE UI ----------
 
   Widget _infoCard(List<Widget> children) => Container(
     width: double.infinity,

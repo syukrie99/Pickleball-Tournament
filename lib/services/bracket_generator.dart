@@ -1,5 +1,4 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-
 import '../models/match.dart';
 
 class Entrant {
@@ -13,9 +12,6 @@ class Entrant {
 }
 
 class BracketGenerator {
-  /// ------------------------------------------------------------
-  /// 🔥 SINGLE ELIMINATION (with BYE auto-advance)
-  /// ------------------------------------------------------------
   static List<Match> generateSingleElimination({
     required String tournamentId,
     required List<Entrant> entrants,
@@ -29,7 +25,6 @@ class BracketGenerator {
       n *= 2;
     }
 
-    // add BYE entries
     while (entrants.length < n) {
       entrants.add(Entrant(id: "BYE", name: "BYE"));
     }
@@ -93,9 +88,6 @@ class BracketGenerator {
     return matches;
   }
 
-  /// ------------------------------------------------------------
-  /// 🔁 ROUND ROBIN (fixed rotation algorithm)
-  /// ------------------------------------------------------------
   static List<Match> generateRoundRobin({
     required String tournamentId,
     required List<Entrant> entrants,
@@ -155,11 +147,6 @@ class BracketGenerator {
         matchIndex++;
       }
 
-      /// ✅ proper round-robin rotation
-      ///
-      /// fix first element
-      /// rotate remaining players clockwise
-      ///
       final first = list.first;
       final rest = list.sublist(1);
 
@@ -172,9 +159,6 @@ class BracketGenerator {
     return matches;
   }
 
-  /// ------------------------------------------------------------
-  /// ☁ SAVE MATCHES TO FIRESTORE (batched, safe)
-  /// ------------------------------------------------------------
   static Future<void> saveMatchesToFirestore(
   String tournamentId,
   List<Match> matches,

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-
 import '../../models/tournament.dart';
 import '../../services/tournament_service.dart';
 
@@ -79,7 +78,7 @@ class _TournamentManagementState extends State<TournamentManagement> {
 
   String _fmt(DateTime d) => '${d.day}/${d.month}/${d.year}';
 
-  // ---------------- CREATE / EDIT FORM ----------------
+  // Crete and edit form
   void _openForm(BuildContext context, {Tournament? tournament}) {
     final name = TextEditingController(text: tournament?.name ?? '');
     final location = TextEditingController(text: tournament?.location ?? '');
@@ -495,7 +494,6 @@ class _EmptyState extends StatelessWidget {
   }
 }
 
-// ---------------- HELPER UI WIDGETS ----------------
 Widget _inputCard({required Widget child}) {
   return Container(
     margin: const EdgeInsets.only(bottom: 10),

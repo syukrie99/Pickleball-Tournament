@@ -24,14 +24,14 @@ class AuthGate extends StatelessWidget {
           );
         }
 
-        // ❌ not logged in
+        // not logged in
         if (!snapshot.hasData) {
           return LoginScreen();
         }
 
         final user = snapshot.data!;
 
-        // 🔥 fetch user profile from Firestore
+        // fetch user profile from Firestore
         return FutureBuilder<DocumentSnapshot>(
           future: FirebaseFirestore.instance
               .collection('users')
@@ -46,21 +46,21 @@ class AuthGate extends StatelessWidget {
               );
             }
 
-            // ❌ Firestore error
+            // Firestore error
             if (snap.hasError) {
               return const Scaffold(
                 body: Center(child: Text("Failed to load user profile")),
               );
             }
 
-            // ⚠️ No profile doc → treat as player or onboarding
+            //  No profile doc → treat as player or onboarding
             if (!snap.hasData || !snap.data!.exists) {
               return const PlayerDashboard();
             }
 
             final data = snap.data!.data() as Map<String, dynamic>?;
 
-            // 🎯 get role (default = player)
+            // get role (default = player)
             final role = (data?['role'] ?? 'player')
                 .toString()
                 .toLowerCase();
