@@ -7,7 +7,7 @@ import 'services/auth_service.dart';
 import 'services/tournament_service.dart';
 import 'services/database_service.dart';
 
-const GEMINI_API_KEY = "AIzaSyDXtMFevd_sitI8LYHCvWxti5Z_8DK9ahQ"; // <--- hard-code key here
+const GEMINI_API_KEY = "AIzaSyApRlZZXxND2MFz2LO18o3dg43ciEET9Ec"; // <--- hard-code key here
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

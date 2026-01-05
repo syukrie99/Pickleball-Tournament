@@ -35,6 +35,42 @@ class Tournament {
     this.rules = '',
   });
 
+  // ---------- COPY WITH ----------
+  Tournament copyWith({
+    String? id,
+    String? name,
+    String? location,
+    DateTime? startDate,
+    DateTime? endDate,
+    TournamentStatus? status,
+    String? description,
+    DateTime? registrationDeadline,
+    int? maxPlayers,
+    double? entryFee,
+    String? type,
+    String? category,
+    String? rules,
+    String? createdBy,
+  }) {
+    return Tournament(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      location: location ?? this.location,
+      startDate: startDate ?? this.startDate,
+      endDate: endDate ?? this.endDate,
+      status: status ?? this.status,
+      description: description ?? this.description,
+      registrationDeadline: registrationDeadline ?? this.registrationDeadline,
+      maxPlayers: maxPlayers ?? this.maxPlayers,
+      entryFee: entryFee ?? this.entryFee,
+      type: type ?? this.type,
+      category: category ?? this.category,
+      rules: rules ?? this.rules,
+      createdBy: createdBy ?? this.createdBy,
+    );
+  }
+
+  // ---------- FROM FIRESTORE ----------
   factory Tournament.fromMap(Map<String, dynamic> map, String id) {
     return Tournament(
       id: id,
@@ -42,6 +78,7 @@ class Tournament {
       location: map['location'] ?? '',
       startDate: (map['startDate'] as Timestamp).toDate(),
       endDate: (map['endDate'] as Timestamp).toDate(),
+
       status: TournamentStatus.values.firstWhere(
             (e) => e.name == (map['status'] ?? 'upcoming'),
         orElse: () => TournamentStatus.upcoming,
@@ -60,18 +97,18 @@ class Tournament {
     );
   }
 
+  // ---------- TO FIRESTORE ----------
   Map<String, dynamic> toMap() {
     return {
+      'id': id,
       'name': name,
       'location': location,
       'startDate': Timestamp.fromDate(startDate),
       'endDate': Timestamp.fromDate(endDate),
       'status': status.name,
-
       'description': description,
-      'registrationDeadline': registrationDeadline != null
-          ? Timestamp.fromDate(registrationDeadline!)
-          : null,
+      'registrationDeadline':
+      registrationDeadline != null ? Timestamp.fromDate(registrationDeadline!) : null,
       'maxPlayers': maxPlayers,
       'entryFee': entryFee,
       'type': type,
