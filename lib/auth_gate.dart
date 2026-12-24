@@ -60,6 +60,25 @@ class AuthGate extends StatelessWidget {
 
             final data = snap.data!.data() as Map<String, dynamic>?;
 
+            // SIMULATED CR-01: block deactivated users, including saved sessions
+            if (data?['isActive'] == false) {
+              return Scaffold(
+                body: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text("Account deactivated. Contact the administrator."),
+                      const SizedBox(height: 12),
+                      ElevatedButton(
+                        onPressed: () => FirebaseAuth.instance.signOut(),
+                        child: const Text("Sign out"),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+
             // get role (default = player)
             final role = (data?['role'] ?? 'player')
                 .toString()
