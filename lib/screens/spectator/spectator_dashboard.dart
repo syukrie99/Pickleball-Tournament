@@ -17,6 +17,20 @@ class _SpectatorDashboardState extends State<SpectatorDashboard> {
 
   bool _authReady = false;
 
+  // SIMULATED CR-03: one lookup per tournament, reused across cards
+  final Map<String, Future<String>> _tournamentNames = {};
+
+  Future<String> _tournamentName(String id) {
+    if (id.isEmpty) return Future.value("Unknown tournament");
+    return _tournamentNames.putIfAbsent(id, () async {
+      final doc = await FirebaseFirestore.instance
+          .collection("tournaments")
+          .doc(id)
+          .get();
+      return (doc.data()?["name"] ?? "Unknown tournament").toString();
+    });
+  }
+
   @override
   void initState() {
     super.initState();
@@ -170,6 +184,15 @@ class _SpectatorDashboardState extends State<SpectatorDashboard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // SIMULATED CR-03: tournament name on match card
+            FutureBuilder<String>(
+              future: _tournamentName(m.tournamentId),
+              builder: (context, snap) => Text(
+                snap.hasError ? "Tournament unavailable" : snap.data ?? "Loading...",
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ),
+            const SizedBox(height: 6),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
