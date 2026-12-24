@@ -59,6 +59,16 @@ class _LoginScreenState extends State<LoginScreen> {
       }
 
       final data = snap.data()!;
+
+      // SIMULATED CR-01: stop inactive users before role navigation.
+      // If this screen is already disposed, AuthGate shows the blocked screen.
+      if (data['isActive'] == false) {
+        if (mounted) {
+          setState(() => _errorMessage = "Account deactivated. Contact the administrator.");
+          await FirebaseAuth.instance.signOut();
+        }
+        return;
+      }
       final roleString = data['role'] as String;
 
       // Convert Firestore role text → UserRole enum
@@ -78,7 +88,7 @@ class _LoginScreenState extends State<LoginScreen> {
         _errorMessage = e.toString();
       });
     } finally {
-      setState(() => _loading = false);
+      if (mounted) setState(() => _loading = false);
     }
   }
 
