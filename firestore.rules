@@ -1,18 +1,75 @@
 rules_version='2'
 
+// SIMULATED CR-04: role-based rules replace the expired open test rule
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} {
-      // This rule allows anyone with your database reference to view, edit,
-      // and delete all data in your database. It is useful for getting
-      // started, but it is configured to expire after 30 days because it
-      // leaves your app open to attackers. At that time, all client
-      // requests to your database will be denied.
-      //
-      // Make sure to write security rules for your app before that time, or
-      // else all client requests to your database will be denied until you
-      // update your rules.
-      allow read, write: if request.time < timestamp.date(2026, 1, 26);
+
+    function signedIn() { return request.auth != null; }
+    function isMember() {
+      return signedIn() && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+    function profile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    function hasRole(roles) {
+      return isMember()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && profile().get('isActive', true) == true
+        && profile().role.lower() in roles;
+    }
+    function isStaff() { return hasRole(['admin', 'organizer']); }
+
+    match /users/{uid} {
+      allow get: if isMember() && request.auth.uid == uid;
+      allow read: if isStaff();
+      allow create: if isMember() && request.auth.uid == uid
+        && request.resource.data.role.lower() == 'player';
+      allow update: if hasRole(['admin'])
+        || (isMember() && request.auth.uid == uid
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['name', 'phone']));
+      allow delete: if hasRole(['admin']);
+    }
+
+    // Needed by collectionGroup("matches") queries (spectator, player, referee)
+    match /{path=**}/matches/{matchId} {
+      allow read: if signedIn();
+    }
+
+    match /tournaments/{tournamentId} {
+      allow read: if signedIn();
+      allow write: if isStaff();
+
+      match /matches/{matchId} {
+        allow read: if signedIn();
+        allow create, delete: if isStaff();
+        allow update: if isStaff()
+          || (hasRole(['referee'])
+              && resource.data.refereeId == request.auth.uid
+              && request.resource.data.diff(resource.data).affectedKeys()
+                   .hasOnly(['status', 'startedAt', 'team1Score', 'team2Score',
+                             'winnerId', 'completedAt']));
+      }
+
+      match /players/{playerId} {
+        allow read: if isMember();
+        allow create: if isStaff()
+          || (isMember() && request.auth.uid == playerId
+              && request.resource.data.approved == false);
+        allow update: if isStaff();
+        allow delete: if isStaff() || (isMember() && request.auth.uid == playerId);
+      }
+    }
+
+    // Document id is "{tournamentId}_{userId}"
+    match /registrations/{regId} {
+      allow get: if isStaff() || (isMember() && regId.matches('.*_' + request.auth.uid));
+      allow list: if isStaff();
+      allow create: if isMember() && regId.matches('.*_' + request.auth.uid)
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'pending';
+      allow update: if isStaff();
+      allow delete: if isStaff() || (isMember() && regId.matches('.*_' + request.auth.uid));
     }
   }
 }
