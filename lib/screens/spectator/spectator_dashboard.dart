@@ -28,7 +28,8 @@ class _SpectatorDashboardState extends State<SpectatorDashboard> {
           .doc(id)
           .get();
       return (doc.data()?["name"] ?? "Unknown tournament").toString();
-    });
+    });//fix this part
+
   }
 
   @override
